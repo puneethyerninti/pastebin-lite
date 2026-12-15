@@ -70,9 +70,10 @@ Edit `.env.local` and set `DATABASE_URL` to your Neon or local PostgreSQL connec
 
 ## Database Configuration
 
-Pastebin Lite uses **PostgreSQL** (hosted on **Neon PostgreSQL** in production) via `pg.Pool` and **Drizzle ORM** (`src/db/index.ts`).
+Pastebin Lite uses **PostgreSQL** (hosted on **Neon PostgreSQL** in production) via `pg.Pool` (`node-postgres`) with `@vercel/functions` (`attachDatabasePool`), `@neon/env` (`parseEnv` wired to `neon.ts`), and **Drizzle ORM** (`src/db/index.ts`).
 
 - **Serverless Connection Pooling**: Configured with conservative pool limits (`max: 5`, `idleTimeoutMillis: 10000`, `connectionTimeoutMillis: 5000`, `statement_timeout: 5000`) compatible with Vercel serverless functions and Neon's pooled connection endpoint (`-pooler`).
+- **Pooled vs Direct URLs**: Runtime application queries use `DATABASE_URL` (pooled), while build-time schema verification (`scripts/ensure-db.mjs`) and Drizzle Kit (`drizzle.config.ts`) prefer `DATABASE_URL_UNPOOLED` (direct) when set.
 - **TLS/SSL**: Automatically enforces verified TLS when connecting to `.neon.tech` hosts (unless `sslmode=disable` is explicitly set).
 - **No In-Memory State**: All paste records and view counters are stored exclusively in PostgreSQL.
 

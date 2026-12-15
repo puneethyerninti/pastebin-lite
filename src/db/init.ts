@@ -30,14 +30,17 @@ async function runSchemaInitialization(): Promise<void> {
   const pool = getPool();
   const client = await pool.connect();
   try {
-    await client.query("SELECT pg_advisory_lock($1)", [SCHEMA_ADVISORY_LOCK_KEY]);
-    try {
-      await client.query(SCHEMA_DDL);
-    } finally {
-      await client
-        .query("SELECT pg_advisory_unlock($1)", [SCHEMA_ADVISORY_LOCK_KEY])
-        .catch(() => undefined);
-    }
+    // Use a transaction-scoped advisory lock so schema init works cleanly
+    // over both Neon pooled (-pooler) and direct connections.
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock($1)", [
+      SCHEMA_ADVISORY_LOCK_KEY,
+    ]);
+    await client.query(SCHEMA_DDL);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
   } finally {
     client.release();
   }
