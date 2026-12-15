@@ -1,0 +1,103 @@
+{
+  "id": "f9d24474-0657-490e-bf98-24b8cdfbe410",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.pastes": {
+      "name": "pastes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "varchar(32)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max_views": {
+          "name": "max_views",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "view_count": {
+          "name": "view_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "pastes_expires_at_idx": {
+          "name": "pastes_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pastes_content_non_empty": {
+          "name": "pastes_content_non_empty",
+          "value": "char_length(\"pastes\".\"content\") > 0"
+        },
+        "pastes_max_views_positive": {
+          "name": "pastes_max_views_positive",
+          "value": "\"pastes\".\"max_views\" IS NULL OR \"pastes\".\"max_views\" >= 1"
+        },
+        "pastes_view_count_non_negative": {
+          "name": "pastes_view_count_non_negative",
+          "value": "\"pastes\".\"view_count\" >= 0"
+        },
+        "pastes_view_count_within_max": {
+          "name": "pastes_view_count_within_max",
+          "value": "\"pastes\".\"max_views\" IS NULL OR \"pastes\".\"view_count\" <= \"pastes\".\"max_views\""
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
