@@ -19,6 +19,7 @@
     "@neon/env": "^2.1.25",
     "@vercel/functions": "^4.0.1",
     "drizzle-orm": "^0.41.0",
+    "motion": "^15.0.3",
     "next": "^15.2.4",
     "pg": "^8.14.1",
     "react": "^19.0.0",
